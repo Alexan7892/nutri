@@ -340,19 +340,30 @@
     });
   }
 
-  /* ---------- 10b. Клиентский поиск и фильтр по категориям (статическая версия) ---------- */
+  /* ---------- 10b. Клиентский поиск и фильтр (статическая версия) ---------- */
   function initStaticFilter() {
     var indexEl = document.getElementById('nutri-search-index');
     if (!indexEl) return;
 
-    var cards = $$('.posts .post-card');
+    // Карточки блога или каталога
+    var cards = $$('.posts .post-card, .catalog-grid .product-card');
     if (!cards.length) return;
+
+    var isCatalog = cards[0].classList.contains('product-card');
+    var noun = isCatalog
+      ? function (n) { return n === 1 ? 'позиция' : (n >= 2 && n <= 4 ? 'позиции' : 'позиций'); }
+      : function (n) { return n === 1 ? 'статья' : (n >= 2 && n <= 4 ? 'статьи' : 'статей'); };
 
     var form = $('.blog-tools .search-form');
     var input = form ? form.querySelector('input[name="q"]') : null;
     var summary = document.getElementById('filter-summary');
     var empty = document.getElementById('filter-empty');
-    var filters = $$('.blog-tools .filter');
+
+    // Перехватываем только фильтры по категориям (они на ?category=),
+    // ссылки на отдельные страницы категорий работают как обычные переходы.
+    var filters = $$('.blog-tools .filter').filter(function (f) {
+      return /[?&]category=/.test(f.getAttribute('href') || '');
+    });
 
     function params() {
       var p = new URLSearchParams(location.search);
@@ -393,7 +404,7 @@
             var activeF = filters.filter(function (f) { return f.classList.contains('is-active'); })[0];
             if (activeF) parts.push('в разделе «' + activeF.textContent.replace(/\s*\d+\s*$/, '').trim() + '»');
           }
-          summary.textContent = 'Найдено ' + shown + ' ' + (shown === 1 ? 'статья' : (shown >= 2 && shown <= 4 ? 'статьи' : 'статей')) +
+          summary.textContent = 'Найдено ' + shown + ' ' + noun(shown) +
             (parts.length ? ' ' + parts.join(' ') : '') + '.';
           summary.hidden = false;
         } else {
