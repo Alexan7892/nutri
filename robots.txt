@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Служебные адреса (если появятся)
+Disallow: /admin
+Disallow: /nutri/admin
+
+Sitemap: https://alexan7892.github.io/nutri/sitemap.xml
